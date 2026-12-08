@@ -38,7 +38,7 @@ jobs:
         run: |
           set -e
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor-community/speech-recognition@7
+          npm install --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor-community/speech-recognition@7 @capacitor/local-notifications@7
           cat > capacitor.config.json <<'JSON'
           {
             "appId": "com.walletroutine.app",
@@ -87,6 +87,9 @@ jobs:
           s = s.replace('</activity>', filtros + '</activity>', 1)
           extra = """
               <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
               <queries>
                   <intent>
                       <action android:name="android.speech.RecognitionService" />
@@ -246,6 +249,21 @@ jobs:
               l = lg[dens]
               full.resize((l, l), Image.LANCZOS).save(f'{d}/ic_launcher.png')
               full.resize((l, l), Image.LANCZOS).save(f'{d}/ic_launcher_round.png')
+          from PIL import ImageDraw
+          st = {'mdpi': 24, 'hdpi': 36, 'xhdpi': 48, 'xxhdpi': 72, 'xxxhdpi': 96}
+          for dens, n in st.items():
+              K = 8
+              S = n * K
+              im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+              dr = ImageDraw.Draw(im)
+              m = S * 0.08
+              dr.ellipse([m, m, S - m, S - m], fill=(255, 255, 255, 255))
+              g = S * 0.20
+              dr.ellipse([m + g, m + g, S - m - g, S - m - g], fill=(0, 0, 0, 0))
+              dr.rounded_rectangle([S * 0.34, S * 0.45, S * 0.66, S * 0.55], radius=S * 0.05, fill=(255, 255, 255, 255))
+              d2 = f'{res}/drawable-{dens}'
+              os.makedirs(d2, exist_ok=True)
+              im.resize((n, n), Image.LANCZOS).save(f'{d2}/ic_stat_wr.png')
           os.makedirs(f'{res}/mipmap-anydpi-v26', exist_ok=True)
           xml = '''<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
